@@ -1,10 +1,15 @@
-/** Dev probe: run one real start() and print the plan. Usage: npx tsx scripts/probe.ts "request" [target] */
-import { AnthropicProvider } from "../src/server/anthropic";
+/** Dev probe: run one real start() and print the plan. Usage: npx tsx --env-file=.env.local scripts/probe.ts "request" [target] */
+import { createProvider } from "../src/server/provider-config";
 import { start } from "../src/engine/orchestrator";
 
 const req = process.argv[2] ?? "Build me a website for my business";
 const target = (process.argv[3] ?? "generic") as "generic";
-const p = new AnthropicProvider({ analyseModel: process.env.SUBTEXT_ANALYSE_MODEL || "claude-haiku-5-5", composeModel: "claude-sonnet-5-5", samples: 5 });
+const { id, provider: p, reason } = createProvider();
+if (id === "mock") {
+  console.error(`No real AI provider configured: ${reason ?? "SUBTEXT_PROVIDER=mock"}. Run with: npx tsx --env-file=.env.local scripts/probe.ts "request"`);
+  process.exit(1);
+}
+console.log(`provider=${id} samples=${p.samples}`);
 const t = Date.now();
 const s = await start(req, target, p);
 console.log(`\n${req}\n  family=${s.task.family} complexity=${s.task.complexity} stakes=${s.task.stakes} expertise=${s.task.expertise} (${Date.now() - t}ms)`);
