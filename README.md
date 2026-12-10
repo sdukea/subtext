@@ -16,7 +16,7 @@ Requirements: Node.js 20+ and npm.
 
 ```bash
 npm install
-cp .env.example .env.local     # add your ANTHROPIC_API_KEY
+cp .env.example .env.local     # add ANTHROPIC_API_KEY, or GEMINI_API_KEY to test for free
 npm run dev                    # http://localhost:3000
 ```
 
@@ -37,10 +37,13 @@ Without a valid `ANTHROPIC_API_KEY`, SubText runs a **development mock**. The mo
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | — | Server-side only. If missing or a placeholder, the mock runs |
-| `SUBTEXT_ANALYSE_MODEL` | `claude-haiku-5-5` | Analysis and sampling stages |
-| `SUBTEXT_COMPOSE_MODEL` | `claude-sonnet-5-5` | Prompt composition |
-| `SUBTEXT_SAMPLES` | `5` | Number of sampled interpretations used to estimate uncertainty |
+| `SUBTEXT_PROVIDER` | auto | `anthropic`, `gemini` or `mock`. Unset: Anthropic if its key is real, else Gemini, else the mock |
+| `ANTHROPIC_API_KEY` | — | Server-side only. If missing or a placeholder (and no Gemini key), the mock runs |
+| `GEMINI_API_KEY` | — | Google Gemini key, for development and testing on the free tier. Google may use free-tier inputs to improve its products, so never use it for real participants |
+| `GEMINI_MODEL` | `gemini-3.5-flash` | Gemini model for every stage (`GEMINI_COMPOSE_MODEL` overrides composition) |
+| `SUBTEXT_ANALYSE_MODEL` | `claude-haiku-5-5` | Anthropic: analysis and sampling stages |
+| `SUBTEXT_COMPOSE_MODEL` | `claude-sonnet-5-5` | Anthropic: prompt composition |
+| `SUBTEXT_SAMPLES` | `5` (Gemini: `2`) | Number of sampled interpretations used to estimate uncertainty |
 | `SUBTEXT_MOCK` | `false` | Forces the mock even when a key is set |
 | `SUBTEXT_RATE_LIMIT` | `40` | Requests per minute per IP (in-memory) |
 | `SUBTEXT_OPERATOR_KEY` | — | Protects the `/study` console and its APIs. Without it, they work only in local development |
