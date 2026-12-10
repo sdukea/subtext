@@ -91,7 +91,8 @@ export class AnthropicProvider implements LlmProvider {
           throw new EngineError("provider_unavailable", "The AI provider rejected SubText's credentials. Check ANTHROPIC_API_KEY.", false);
         }
         if (err instanceof Anthropic.BadRequestError || err instanceof Anthropic.NotFoundError) {
-          throw new EngineError("provider_failed", `The AI provider rejected the request (${err.status}).`, false);
+          const detail = (err.error as { error?: { message?: string } } | undefined)?.error?.message;
+          throw new EngineError("provider_failed", `The AI provider rejected the request (${err.status})${detail ? `: ${detail}` : "."}`, false);
         }
         if (err instanceof Anthropic.APIError || err instanceof EngineError) break; // SDK already retried transport errors
         // Parse/validation failure → one more attempt.
