@@ -1,5 +1,6 @@
 # SubText
 
+
 SubText is a **pre-flight brief builder for expensive AI runs**. Before you spend credits on an AI app builder (Lovable, Bolt, v0, Replit) or a coding agent (Cursor, Claude Code, Codex), you describe what you want in one line. SubText drafts a Brief, marks what you said versus what it assumed, asks only the few questions that would change the result, and compiles a spec that fits the target tool.
 
 This repository is the **Phase 0 validation prototype** (research/14). It is built to test whether that thesis holds, not to be a production SaaS. It contains:
