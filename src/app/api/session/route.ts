@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AnswerKind, ConversationState, LIMITS, MemoryItem, TargetId } from "@/engine/schema";
 import { EngineError, answer, compose, editSlot, finish, refine, revise, start } from "@/engine/orchestrator";
 import { StudyNotFound, getStudy, isStudyId, participantView, withStudy } from "@/server/study-store";
-import { getProvider } from "@/server/provider";
+import { getProvider, getProviderId } from "@/server/provider";
 import { rateLimit } from "@/server/rate-limit";
 
 export const runtime = "nodejs";
@@ -143,5 +143,5 @@ async function runAction(body: Body, provider: ReturnType<typeof getProvider>): 
 
 export async function GET() {
   const p = getProvider();
-  return NextResponse.json({ mock: p.mock });
+  return NextResponse.json({ mock: p.mock, provider: getProviderId() });
 }

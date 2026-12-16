@@ -1,5 +1,6 @@
 import type { ConversationState, MemoryItem, Survey, TargetId } from "@/engine/schema";
 import type { AnswerInput } from "@/engine/orchestrator";
+import type { AiProvider } from "./provider-copy";
 
 type Study = { studyId?: string };
 export type Action = Study &
@@ -53,12 +54,13 @@ export async function callSession(body: Action, timeoutMs = 90_000): Promise<Con
   }
 }
 
-export async function fetchMode(): Promise<{ mock: boolean }> {
+export async function fetchMode(): Promise<{ mock: boolean; provider: AiProvider }> {
   try {
     const res = await fetch("/api/session");
-    return (await res.json()) as { mock: boolean };
+    const j = (await res.json()) as { mock: boolean; provider?: AiProvider };
+    return { mock: j.mock, provider: j.provider ?? (j.mock ? "mock" : "anthropic") };
   } catch {
-    return { mock: false };
+    return { mock: false, provider: "anthropic" };
   }
 }
 

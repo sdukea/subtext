@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: 2026-11-20_
+_Last updated: 2026-12-10_
 
 ## Phase 0 definition of done
 
@@ -34,7 +34,18 @@ Checked in the browser against the running app, on desktop and at 375 px, in lig
 
 **Bug found and fixed during verification:** answers to contradiction questions were dropped from the spec, because they have no slot. They're now carried into the composer's brief, the fallback composer, the restore-dropped-facts check and the Brief's "Decided" group (with tests). Separately, contradiction questions used `net: Infinity`, which serialises to `null` and would have failed validation on the next request in live mode; this is now fixed and tested.
 
-## Not verified: needs a real API key
+## Verified with a real model: Google Gemini free tier (2026-12-10)
+
+The Anthropic account had no credit, so the real engine was first run on Google Gemini (`SUBTEXT_PROVIDER=gemini`, `gemini-3.5-flash`, 2 samples). **This shows the live pipeline works end to end. It is not evidence about the Claude configuration the research specifies.**
+
+- **Probe, vague request** ("Build a booking site for my mobile dog-grooming business", app builder): classified as app_build / novice, 3 sensible questions (accounts vs guest booking, prototype vs production, core features). About 12 s: analyse ≈ 10.6 s, samples ≈ 1.1 s each.
+- **Browser, full journey:** request → 3 questions → answers → re-analysis → spec. Rounds took 13.1 s and 13.4 s; composition 4.2 s. The spec carried every answer, kept assumptions in their own section and had testable "Done when" items. No console errors. The privacy note named Google and the free-tier caveat.
+- **Over-asking (open):** a fully specified coding request still got 2 questions, one irrelevant ("any error logs or stack traces?"). Expected 0. Re-check with Claude before tuning `POLICY`.
+- **Latency (open):** ≈ 10–13 s per round on the free tier, far from the p50 ≤ 2 s target. `gemini-flash-latest` was much slower (30–40 s per call) at the time, so the default is pinned to `gemini-3.5-flash`.
+- **Free-tier rate limit:** a few calls a minute per model. Required stages (analyse, compose) wait out Google's retry delay once (up to 45 s); samples fail fast and the engine continues without them.
+- **Not run on Gemini:** the eval harness (`npm run eval`) still calls Anthropic only.
+
+
 
 The shell has a placeholder `ANTHROPIC_API_KEY`, so every run so far used the development mock. The following are built but untested against the live API:
 

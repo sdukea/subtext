@@ -9,6 +9,7 @@ import { ApiError, callSession, fetchMode, fetchStudy, giveConsent, type Action 
 import { deleteSession, listSessions, loadSession, relativeTime, saveSession, type SessionSummary } from "@/client/storage";
 import { deleteAllLocalData, forget, listMemory, remember } from "@/client/memory";
 import { Consent, Survey } from "./components/Study";
+import { providerApiName, providerTrainingNote, type AiProvider } from "@/client/provider-copy";
 import { QuestionCard, draftFromAnswer, emptyDraft, isAnswered, toInput, type Draft } from "./components/QuestionCard";
 import { Brief } from "./components/Brief";
 import { PromptView } from "./components/PromptView";
@@ -31,6 +32,7 @@ const OPERATOR_STEPS = ["Working out what's missing…", "Choosing what's worth 
 
 export default function Page() {
   const [mock, setMock] = useState(false);
+  const [aiProvider, setAiProvider] = useState<AiProvider>("anthropic");
   const [session, setSession] = useState<ConversationState | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<ErrorState>(null);
@@ -44,7 +46,10 @@ export default function Page() {
 
   // ---- boot: mode + session recovery (or a study session from the server) ----
   useEffect(() => {
-    void fetchMode().then((m) => setMock(m.mock));
+    void fetchMode().then((m) => {
+      setMock(m.mock);
+      setAiProvider(m.provider);
+    });
     const params = new URLSearchParams(window.location.search);
     const studyId = params.get("study");
     if (studyId) {
@@ -290,6 +295,7 @@ export default function Page() {
             </div>
           ) : (
             <Consent
+              aiProvider={aiProvider}
               onAgree={async () => {
                 await giveConsent(study.id);
                 setStudy({ ...study, consented: true });
@@ -328,6 +334,7 @@ export default function Page() {
             error={error}
             recent={study ? [] : recent}
             studyMode={!!study}
+            aiProvider={aiProvider}
             memory={memory}
             onForget={(id) => setMemory(forget(id))}
             onDeleteAll={() => {
@@ -455,6 +462,7 @@ function ErrorNotice({ error, onDismiss }: { error: NonNullable<ErrorState>; onD
 
 function Home(props: {
   busy: Busy;
+  aiProvider: AiProvider;
   error: ErrorState;
   recent: SessionSummary[];
   studyMode: boolean;
@@ -600,7 +608,7 @@ function Home(props: {
 
       <footer className="privacy">
         <p>
-          <strong>For adults (18+).</strong> Your request and answers are sent to SubText’s server and to Anthropic’s API to analyse them and write the spec. Under Anthropic’s commercial terms, API data isn’t used to train models by default. SubText keeps no copy on its server{props.studyMode ? " except in research sessions, which the research team stores and deletes on request" : ""}; your sessions and saved context stay in this browser.
+          <strong>For adults (18+).</strong> Your request and answers are sent to SubText’s server and to {providerApiName(props.aiProvider)} to analyse them and write the spec. {providerTrainingNote(props.aiProvider)} SubText keeps no copy on its server{props.studyMode ? " except in research sessions, which the research team stores and deletes on request" : ""}; your sessions and saved context stay in this browser.
         </p>
         {!props.studyMode && (
           <button

@@ -3,12 +3,13 @@
 import { useState } from "react";
 import type { ConversationState } from "@/engine/schema";
 import { ApiError, submitSurvey } from "@/client/api";
+import { providerApiName, type AiProvider } from "@/client/provider-copy";
 
 /**
  * Participant-facing pieces of a study session (Phase 0 experiments). The disclosure is honest
  * about researcher assistance without saying which condition this session is in.
  */
-export function Consent({ onAgree }: { onAgree: () => Promise<void> }) {
+export function Consent({ onAgree, aiProvider }: { onAgree: () => Promise<void>; aiProvider: AiProvider }) {
   const [adult, setAdult] = useState(false);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -23,7 +24,7 @@ export function Consent({ onAgree }: { onAgree: () => Promise<void> }) {
           <strong>In some sessions, a member of the research team helps choose the questions you’re asked.</strong> The questions may come from SubText, from a researcher, or both.
         </li>
         <li>We record your request, your answers, the questions, how long each step took, the final spec and your ratings. We don’t record your name.</li>
-        <li>Your text is processed by Anthropic’s API. Don’t include passwords, keys, personal data or confidential information.</li>
+        <li>Your text is processed by {providerApiName(aiProvider)}. Don’t include passwords, keys, personal data or confidential information.</li>
         <li>You can stop at any time, and you can ask the researcher to delete your session.</li>
       </ul>
       <label className="check">
